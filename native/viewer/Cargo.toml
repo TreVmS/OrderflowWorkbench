@@ -1,0 +1,9 @@
+[package]
+name="orderflow-workbench-viewer"
+version="0.1.0"
+edition="2021"
+publish=false
+[dependencies]
+tauri={version="=2.12.5",features=[]}
+[build-dependencies]
+tauri-build={version="=2.7.4",features=[]}

@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {foldDerivs} from "../../src/lib/marketBoard.ts";
+import {quoteAge} from "../../src/lib/options/quoteQuality.ts";
+import {generate,bar,hour,now,stamp,HOUR,STEP} from "../synthetic.mts";
+const near=(x: number|null|undefined,y: number)=>assert.ok(x!=null&&Math.abs(x-y)<1e-10);
+test("exact closed five-minute endpoints determine the one-hour change",()=>{const v=foldDerivs(generate(),now);near(v.chg1h,(112/115-1)*100);assert.equal(v.priceEvidence?.chg1h?.at,now);assert.equal(v.priceEvidence?.chg1h?.referenceAt,now-HOUR);});
+test("four-hour change uses real hourly close timestamps",()=>{const v=foldDerivs(generate(),now);near(v.chg4h,(115/105-1)*100);assert.equal(v.priceEvidence?.chg4h?.referenceAt,hour-4*HOUR);});
+test("range excludes the forming candle",()=>near(foldDerivs(generate(),now).rangePos,.8));
+test("one missing hourly bar suppresses the range, not an exact four-hour return",()=>{const a=generate();const v=foldDerivs({...a,ohlcv:a.ohlcv.filter(x=>x.ts!==stamp(hour-2*HOUR))},now);assert.equal(v.rangePos,null);near(v.chg4h,(115/105-1)*100);});
+test("missing exact return endpoints never use the nearest timestamp",()=>{const a=generate();const v=foldDerivs({ohlcv:a.ohlcv.filter(x=>x.ts!==stamp(hour-5*HOUR)),ohlcv5m:a.ohlcv5m.filter(x=>x.ts!==stamp(now-HOUR-STEP))},now);assert.equal(v.chg1h,null);assert.equal(v.chg4h,null);});
+test("a stale fine close cannot replace a newer hourly close",()=>{const a=generate();const v=foldDerivs({...a,ohlcv5m:[bar(hour-2*STEP,"5m",90),bar(hour-HOUR-2*STEP,"5m",80)]},hour+STEP);near(v.rangePos,.875);assert.equal(v.priceEvidence?.rangePos?.frame,"1h");});
+test("a newly closed fine observation can update the range",()=>{const a=generate(),t=hour+STEP;const v=foldDerivs({...a,ohlcv5m:[bar(hour,"5m",90)]},t);near(v.rangePos,.25);assert.equal(v.priceEvidence?.rangePos?.at,t);});
+test("zero return is retained as a measurement",()=>{const a=generate();const v=foldDerivs({...a,ohlcv5m:a.ohlcv5m.map(x=>({...x,close:100}))},now);assert.equal(v.chg1h,0);});
+test("missing measurements are null, not zero",()=>{const v=foldDerivs({},now);assert.equal(v.chg1h,null);assert.equal(v.chg4h,null);assert.equal(v.rangePos,null);});
+test("quote receipt separates current, old, future and unknown observations",()=>{assert.equal(quoteAge(now,now,60),"fresh");assert.equal(quoteAge(now-STEP,now,60),"old");assert.equal(quoteAge(now+STEP,now,60),"future");assert.equal(quoteAge(NaN,now,60),"unknown");});

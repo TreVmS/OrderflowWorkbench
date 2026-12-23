@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {FootprintEngine,roundHalfEven} from "../../src/lib/orderflow/footprint.ts";
+import {depthImbalance,isDomBookFresh,summarizeDomBooks} from "../../src/lib/orderflow/dom.ts";
+import type {WireBook} from "../../src/lib/orderflow/wire.ts";
+import {footprint,generateTape,venues,origin,emptyHistory} from "../footprint-demo.mts";
+test("synthetic trades retain direction and total volume",()=>{const b=footprint();assert.equal(b.trades,5);assert.equal(b.buy,6);assert.equal(b.sell,5);assert.equal(b.delta,1);});
+test("footprint price rows follow filled ticks and not submission order",()=>{const b=footprint();assert.deepEqual(b.cells.map(c=>c.price),[102,101,100]);assert.equal(b.cells.find(c=>c.price===101)?.buy,4);});
+test("trades at or before the persisted cutoff are not double counted",()=>{const e=new FootprintEngine(venues,1,{tfMinutes:1,rowMult:1}),h=emptyHistory(origin+100);h.rows=[[origin,100,2,0,1,0]];e.loadHistory(h);e.addTrades(generateTape());assert.equal(e.bars()[0].trades,5);assert.equal(e.bars()[0].buy,6);});
+test("unknown venue and non-finite quantities cannot change the footprint",()=>{const e=new FootprintEngine(venues,1,{tfMinutes:1,rowMult:1});e.loadHistory(emptyHistory());e.addTrades([[origin+1,100,2,1,999],[origin+2,100,Infinity,1,0],...generateTape()]);assert.equal(e.bars()[0].trades,5);});
+test("price rounding is half-to-even at exact tick midpoints",()=>{assert.equal(roundHalfEven(100.5),100);assert.equal(roundHalfEven(101.5),102);});
+const book=(bids:[number,number][],asks:[number,number][],ts=origin):WireBook=>({venue:0,ts,bids,asks});
+test("shallow order-book snapshots do not supply a full-band imbalance",()=>{const d=depthImbalance([[0,book([[99.99,4]],[[100.01,2]])]],[true],10);assert.equal(d.venues,0);assert.equal(d.imbalance,null);});
+test("imbalance includes only quote notional within the same supported band",()=>{const d=depthImbalance([[0,book([[99,1],[99.95,4]],[[100.05,2],[101,1]])]],[true],10);assert.equal(d.venues,1);assert.equal(d.bid,399.8);assert.equal(d.ask,200.1);assert.ok(d.imbalance!=null&&d.imbalance>.3&&d.imbalance<.35);});
+test("cross-venue crossed aggregate is not an executable single-venue spread",()=>{const a=book([[101,1]],[[102,1]]),z=book([[99,1]],[[100,1]]);const d=summarizeDomBooks([[0,a],[1,z]],[true,true]);assert.equal(d.bestBid,101);assert.equal(d.bestAsk,100);assert.equal(d.crossVenue,true);assert.equal(d.tightestVenueSpread,1);});
+test("L2 freshness rejects future and stale books without converting to zero",()=>{const a=book([],[],origin);assert.ok(isDomBookFresh(a,origin));assert.ok(!isDomBookFresh(a,origin+5_001));assert.ok(!isDomBookFresh(a,origin-1_001));});

@@ -1,0 +1,38 @@
+// Type-only shapes used by offline visualizations. No service code is included.
+import type {ChainRow} from "@/lib/options/analytics";
+import type {OptTrade} from "@/lib/options/analytics";
+import type {TapeSource} from "@/lib/options/tapeScope";
+import type {IncompleteChain} from "@/lib/options/confirmedChain";
+import type {OptionsAvailability} from "@/lib/options/liveState";
+import type {OptionStateStatus} from "@/lib/options/liveState";
+import type {OptionsStreamStatus} from "@/lib/options/liveState";
+export type OptionsFeed = {
+    rows: ChainRow[];
+    ready: boolean;
+    syncing: boolean;
+    snapshotRetained: boolean;
+    spot: number;
+    updated: number;
+    trades: OptTrade[];
+    tapeSource: TapeSource;
+    loading: boolean;
+    refreshing: boolean;
+    snapshotIssue?: IncompleteChain;
+    snapshotMode: boolean;
+    error: string | null;
+    chainError: string | null;
+    chainErrorStatus: number | null;
+    availability: OptionsAvailability;
+    refetch: () => void;
+    stateStatus: OptionStateStatus;
+    stateVersion: number;
+    shownStateVersion?: number;
+    shownUniverseComplete?: boolean;
+    expectedContracts: number;
+    initializedContracts: number;
+    contractCount: number;
+    staleThresholdSeconds: number;
+    source: string;
+    streamStatus: OptionsStreamStatus;
+    deltaOf: (sym: string) => number | undefined;
+};

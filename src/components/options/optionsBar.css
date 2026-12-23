@@ -1,0 +1,68 @@
+.option-bar {
+  position:relative;
+  z-index:20;
+  flex:none;
+  container-type:inline-size;
+  font-size:12px;
+  background:#080b11;
+  border-bottom:1px solid #222932;
+}
+.option-bar-top,.option-bar-tools,.option-assets,.option-navigation,.option-filters,.option-actions,.op-expiry {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  min-width:0;
+  gap:6px;
+}
+.option-bar-top,.option-bar-tools {justify-content:space-between;padding:6px 14px;gap:8px 16px}
+.option-bar-tools {border-top:1px solid #191e27;background:#07090d}
+.option-assets,.option-navigation,.option-actions {gap:3px}
+.option-assets>span,.op-expiry {font-size:11px;color:#969fac}
+.option-assets>span {margin-right:8px}
+.option-assets button,.option-navigation>button,.option-actions button,.op-expiry select,.op-button {
+  font:inherit;
+  color:#abb4c2;
+  background:transparent;
+  padding:5px 11px;
+  min-height:28px;
+  border:1px solid transparent;
+  border-radius:5px;
+  line-height:1.3;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.option-assets button {font-family:var(--font-mono),monospace;font-weight:550;letter-spacing:.02em}
+.option-assets button:hover,.option-navigation>button:hover,.option-actions button:hover,.op-button:hover {background:#151c28;color:#fff}
+.option-bar button:focus-visible,.op-expiry select:focus-visible,.op-button:focus-visible {outline:2px solid #70a4ff;outline-offset:1px}
+.option-assets button[aria-pressed=true] {background:#10274c;border-color:#285383;color:#bad7ff}
+.option-navigation>button {position:relative;padding:7px 12px}
+.option-navigation>button[aria-pressed=true] {color:white;font-weight:500}
+.option-navigation>button[aria-pressed=true]::after {
+  content:"";position:absolute;bottom:-6px;left:8px;right:8px;
+  background:#398aff;height:2px;border-radius:1px;
+}
+.option-filters {gap:6px 15px}
+.option-actions {margin-left:auto;color:#a5b4ca;font-size:11px;gap:8px}
+.option-actions time {font-variant-numeric:tabular-nums}
+.option-actions button,.op-expiry select,.op-button {background:#0b1019;border-color:#293448;color:#dbe7f7}
+.op-button[aria-pressed=true] {border-color:#285383;background:#10274c;color:#d4e7ff}
+.option-actions button:disabled {opacity:.65;cursor:progress}
+.op-expiry select {font-size:11px;max-width:100%;font-variant-numeric:tabular-nums}
+.option-skeleton {position:relative;display:grid;min-height:0;flex:1;grid-template:50px minmax(70px,1fr) minmax(100px,3fr) / 1fr 1fr;gap:10px;padding:12px;overflow:hidden}
+.option-skeleton span {position:absolute;left:26px;top:28px;font-size:12px;color:#97a5bc}
+.option-skeleton div {border-radius:6px;background:#0b0f16;border:1px solid #171f2c}
+.option-skeleton div:first-of-type,.option-skeleton div:last-of-type {grid-column:1/-1}
+@container (max-width:760px){
+  .option-bar-top,.option-bar-tools {padding:5px 8px}
+  .option-assets>span {display:none}
+  .option-assets button,.option-navigation>button {padding:4px 8px;font-size:11px}
+  .option-filters {gap:6px}
+  .option-actions {gap:5px}
+  .option-navigation>button[aria-pressed=true]::after {bottom:-3px}
+}
+@container (max-width:440px){
+  .option-assets {width:100%;justify-content:space-between}
+  .option-assets button,.option-navigation>button {padding:4px}
+  .option-filters {width:100%;justify-content:space-between}
+  .option-filters .font-ui {display:none}
+}

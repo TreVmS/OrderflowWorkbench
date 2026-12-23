@@ -1,0 +1,15 @@
+.frame{display:flex;align-items:center;gap:8px;min-width:0;height:24px;flex:none;box-sizing:border-box;padding-right:8px;border-bottom:1px solid #ffffff14;background:#0b1018;color:#d1dae8;font:11px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;container-type:inline-size;}
+.data{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;flex:1;}
+.stat,.secondary,.volume,.trace,.stamp{flex:none}
+.name{display:block;min-width:0;max-width:20%;overflow:hidden;text-overflow:ellipsis;color:#a4b2c8}
+.data small,.mode{font:inherit;color:#9baec5}
+.up{color:#9fc7ff}.down{color:#ffacb9}.data b{font-weight:600}
+.trace{display:inline-flex;gap:3px;align-items:center;color:#becad8}
+.trace i{display:inline-block;width:5px;height:5px}
+.stamp{display:inline-flex;align-items:baseline;gap:5px;color:#d1dae8}
+.mode{color:#8fb3d6}.missing{color:#e5c28e}
+.stream{font-size:10px;color:#9aaec4}
+@container (max-width:660px){.stream,.year{display:none}}
+@container (max-width:495px){.secondary{display:none}.name{max-width:13%}}
+@container (max-width:355px){.stamp{gap:4px}.trace,.name{display:none}.trace.primaryTrace{display:inline-flex}.volume{display:none}}
+@container (max-width:235px){.stamp time{display:none}}

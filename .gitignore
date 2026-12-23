@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+native/viewer/gen/
+native/viewer/icons/*.png
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+__pycache__/

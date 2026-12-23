@@ -1,0 +1,20 @@
+/* Compact enough for a pinned panel. Direction text remains legible without the colour band. */
+.scale { display:flex; width:100%; min-width:0; height:5px; border-radius:2px; overflow:hidden; background:var(--desk-rule,#152031); }
+.scale > i { flex-basis:0; min-width:0; }
+.scale [data-segment="up"] { background:var(--desk-blue,#54a5ff); }
+.scale [data-segment="flat"] { background:#91a4bd; }
+.scale [data-segment="down"] { background:var(--desk-red,#ff6977); }
+.scale [data-segment="unreported"],.swatch {
+  background:repeating-linear-gradient(135deg,#91a4bd 0 1px,#25354b 1px 4px);
+}
+.summary { display:grid; gap:5px; color:var(--desk-label,#9bafc9); font-variant-numeric:tabular-nums; }
+.coverage { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; padding:8px 12px; border-bottom:1px solid var(--desk-rule,#152031); color:var(--desk-label,#9bafc9); font:400 11px/1.45 var(--desk-mono,monospace); }
+.coverage strong { font-weight:500; color:var(--desk-ink,#edf3fc); }
+.key { display:inline-flex; align-items:center; gap:5px; }
+.swatch { width:10px; height:8px; border-radius:1px; }
+.coverage .method { margin-inline-start:auto; }
+.counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:8px 12px 0; gap:0 10px; }
+.counts > span { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; font-size:11px; color:var(--desk-label,#9bafc9); }
+.counts b { font:500 18px/1.35 var(--desk-mono,monospace); color:var(--desk-ink,#edf3fc); }
+.counts > .scale { display:flex; align-items:stretch; flex-wrap:nowrap; gap:0; grid-column:1/-1; margin:7px 0 1px; }
+.empty { display:grid; flex:1; min-height:100px; place-content:center; padding:12px; color:var(--desk-label,#9bafc9); font-size:12px; text-align:center; }
